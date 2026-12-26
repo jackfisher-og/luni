@@ -15,7 +15,22 @@ from image_utils import ImageDocument, load_image_document
 from views import ConverterView, CropperView, EnhancerView, ResizerView
 from views.base import ToolViewBase
 
-FONT_PATH = Path(__file__).resolve().parent / "fonts" / "BricolageGrotesque.ttf"
+APP_DIR = Path(__file__).resolve().parent
+FONT_PATH = APP_DIR / "fonts" / "BricolageGrotesque.ttf"
+VERSION_PATH = APP_DIR / "VERSION"
+
+
+def load_app_version() -> str:
+    try:
+        version = VERSION_PATH.read_text(encoding="utf-8").strip()
+        if version:
+            return version
+    except OSError:
+        pass
+    return "1.0.0"
+
+
+APP_VERSION = load_app_version()
 
 SIDEBAR_OPTIONS = (
     "Converter",
@@ -29,11 +44,11 @@ window.luni-window,
 window.luni-window:backdrop {
     background-color: #ffffff;
     background-image: none;
-    color: #1f1f1f;
+    color: #252236;
 }
 
 window.luni-window.csd {
-    border-radius: 10px;
+    border-radius: 14px;
 }
 
 window.luni-window.maximized,
@@ -44,7 +59,7 @@ window.luni-window.fullscreen {
 
 .luni-root {
     background-color: #ffffff;
-    border-radius: 10px;
+    border-radius: 14px;
 }
 
 window.luni-window.maximized .luni-root,
@@ -53,9 +68,10 @@ window.luni-window.fullscreen .luni-root {
     border-radius: 0;
 }
 
+/* Sidebar */
 .luni-sidebar {
-    background-color: #f7f7f8;
-    border-right: 1px solid #ebebee;
+    background-color: #faf9fc;
+    border-right: 1px solid #edeaf4;
     min-width: 300px;
 }
 
@@ -64,12 +80,19 @@ window.luni-window.fullscreen .luni-root {
     font-size: 28px;
     font-weight: 700;
     letter-spacing: -0.5px;
-    color: #141414;
-    padding: 20px 20px 16px 20px;
+    color: #1e1b2e;
+    padding: 22px 22px 16px 22px;
 }
 
 .luni-sidebar-nav {
-    padding: 4px 12px 12px 12px;
+    padding: 4px 14px 14px 14px;
+}
+
+.luni-sidebar-version {
+    font-size: 11px;
+    font-weight: 500;
+    color: #9893a8;
+    padding: 12px 22px 18px 22px;
 }
 
 button.luni-nav-button {
@@ -77,38 +100,67 @@ button.luni-nav-button {
     background-image: none;
     border: 1px solid transparent;
     box-shadow: none;
-    border-radius: 8px;
-    padding: 10px 14px;
+    border-radius: 12px;
+    padding: 11px 16px;
     margin: 0;
-    color: #3a3a3f;
+    color: #4b4660;
     font-size: 14px;
     font-weight: 500;
     outline: none;
-    transition: background-color 120ms ease;
+    transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, color 140ms ease;
 }
 
 button.luni-nav-button:hover {
-    background-color: rgba(0, 0, 0, 0.05);
-    color: #141414;
+    background-color: rgba(111, 104, 216, 0.06);
+    color: #1e1b2e;
 }
 
 button.luni-nav-button:active {
-    background-color: rgba(0, 0, 0, 0.09);
+    background-color: rgba(111, 104, 216, 0.11);
 }
 
 button.luni-nav-button:checked {
-    background-color: #ffffff;
-    border-color: #e6e6ea;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-    color: #141414;
+    background-color: #eef0ff;
+    border-color: #d9ddff;
+    box-shadow: 0 2px 8px rgba(88, 99, 214, 0.10);
+    color: #373d8c;
     font-weight: 600;
 }
 
+button.luni-nav-converter:checked {
+    background-color: #eef0ff;
+    border-color: #d9ddff;
+    box-shadow: 0 2px 8px rgba(88, 99, 214, 0.10);
+    color: #373d8c;
+}
+
+button.luni-nav-enhancer:checked {
+    background-color: #fff0f4;
+    border-color: #ffd6e2;
+    box-shadow: 0 2px 8px rgba(214, 88, 128, 0.10);
+    color: #8c2f4f;
+}
+
+button.luni-nav-resizer:checked {
+    background-color: #edf9f3;
+    border-color: #c9eedb;
+    box-shadow: 0 2px 8px rgba(45, 168, 114, 0.10);
+    color: #1f6b4b;
+}
+
+button.luni-nav-cropper:checked {
+    background-color: #fff7e8;
+    border-color: #fae2b6;
+    box-shadow: 0 2px 8px rgba(217, 152, 46, 0.10);
+    color: #855612;
+}
+
 button.luni-nav-button:focus-visible {
-    outline: 2px solid rgba(20, 20, 20, 0.25);
+    outline: 2px solid rgba(111, 104, 216, 0.35);
     outline-offset: -2px;
 }
 
+/* Title bar & main area (shared #ffffff background, square controls) */
 .luni-main-pane,
 .luni-titlebar,
 .luni-content {
@@ -134,7 +186,7 @@ window.luni-window windowcontrols button {
     background-image: none;
     border: none;
     box-shadow: none;
-    color: #2e3436;
+    color: #3b374d;
     border-radius: 0;
     min-width: 38px;
     min-height: 38px;
@@ -144,7 +196,7 @@ window.luni-window windowcontrols button {
 
 window.luni-window windowcontrols button:backdrop {
     background: transparent;
-    color: rgba(46, 52, 54, 0.55);
+    color: rgba(59, 55, 77, 0.45);
 }
 
 window.luni-window windowcontrols button image {
@@ -159,13 +211,13 @@ window.luni-window windowcontrols button image {
 }
 
 window.luni-window windowcontrols button:hover {
-    background-color: rgba(0, 0, 0, 0.08);
-    color: #2e3436;
+    background-color: rgba(111, 104, 216, 0.08);
+    color: #252236;
 }
 
 window.luni-window windowcontrols button:active {
-    background-color: rgba(0, 0, 0, 0.16);
-    color: #2e3436;
+    background-color: rgba(111, 104, 216, 0.15);
+    color: #252236;
 }
 
 window.luni-window windowcontrols button.close:hover {
@@ -181,216 +233,329 @@ window.luni-window windowcontrols button.close:active {
 /* Tool view layout */
 .luni-tool-view {
     background-color: #ffffff;
-    padding: 4px 24px 24px 24px;
+    padding: 6px 26px 26px 26px;
 }
 
 .luni-view-header {
-    padding-bottom: 16px;
+    padding-bottom: 18px;
 }
 
 .luni-view-title {
     font-family: "Bricolage Grotesque", sans-serif;
-    font-size: 22px;
+    font-size: 23px;
     font-weight: 700;
-    color: #141414;
+    letter-spacing: -0.3px;
+    color: #1e1b2e;
 }
 
 .luni-view-subtitle {
     font-size: 13px;
-    color: #6b6b73;
+    color: #7c7791;
 }
 
 .luni-file-pill {
-    background-color: #f4f4f6;
-    border: 1px solid #e7e7ec;
+    background-color: #f4f2fc;
+    border: 1px solid #e4dff7;
     border-radius: 999px;
-    padding: 5px 12px;
+    box-shadow: 0 1px 4px rgba(88, 78, 168, 0.06);
+    padding: 6px 14px;
     font-size: 12px;
     font-weight: 500;
-    color: #3a3a40;
+    color: #49426b;
 }
 
 .luni-status-banner {
-    border-radius: 8px;
-    padding: 9px 14px;
-    margin-bottom: 14px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(30, 27, 46, 0.05);
+    padding: 10px 16px;
+    margin-bottom: 16px;
     font-size: 13px;
     font-weight: 500;
 }
 
 .luni-status-banner.success {
-    background-color: #eef8f1;
-    border: 1px solid #cde9d5;
-    color: #175c2f;
+    background-color: #edf9f2;
+    border: 1px solid #c6ebd6;
+    color: #1c613e;
 }
 
 .luni-status-banner.error {
-    background-color: #fdf1f2;
-    border: 1px solid #f5cfd3;
-    color: #9e1c28;
+    background-color: #fff0f2;
+    border: 1px solid #f8cdd5;
+    color: #982538;
 }
 
 /* Empty dropzone */
 .luni-dropzone {
-    background-color: #fafafa;
-    border: 2px dashed #dcdce2;
-    border-radius: 16px;
-    padding: 44px 56px;
-    min-width: 360px;
-    transition: background-color 140ms ease, border-color 140ms ease;
+    background-color: #fcfbff;
+    border: 2px dashed #dbd5f0;
+    border-radius: 20px;
+    box-shadow: 0 8px 28px rgba(72, 62, 128, 0.06);
+    padding: 46px 60px;
+    min-width: 380px;
+    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .luni-dropzone.drop-hover {
-    background-color: #f0f4ff;
-    border-color: #4f7cff;
+    background-color: #f2f4ff;
+    border-color: #9aa7ff;
+    box-shadow: 0 10px 30px rgba(96, 108, 224, 0.14);
+}
+
+.luni-dropzone-badge {
+    background-color: #f0edff;
+    border: 1px solid #e1dbff;
+    border-radius: 999px;
+    box-shadow: 0 4px 12px rgba(111, 104, 216, 0.10);
+    padding: 16px;
+    margin-bottom: 4px;
 }
 
 .luni-dropzone-icon {
-    color: #8c8c96;
+    color: #6b63c9;
 }
 
 .luni-dropzone-title {
     font-size: 16px;
     font-weight: 600;
-    color: #1c1c20;
+    color: #252236;
 }
 
 .luni-dropzone-hint {
     font-size: 12px;
-    color: #777780;
+    color: #827d96;
 }
 
 /* Active workspace */
 .luni-canvas-frame {
-    background-color: #f5f5f7;
-    border: 1px solid #eaeaf0;
-    border-radius: 12px;
-    padding: 12px;
+    background-color: #f8f8fc;
+    border: 1px solid #eceaf4;
+    border-radius: 16px;
+    box-shadow: 0 3px 14px rgba(30, 27, 46, 0.04);
+    padding: 14px;
 }
 
 .luni-meta-bar {
-    padding: 0 4px;
+    padding: 2px 4px;
 }
 
 .luni-meta-text {
     font-size: 12px;
-    color: #6b6b73;
+    color: #7c7791;
 }
 
 .luni-meta-accent {
+    background-color: #f4f2fc;
+    border: 1px solid #e6e1f7;
+    border-radius: 999px;
+    padding: 4px 12px;
     font-size: 12px;
     font-weight: 600;
-    color: #1c1c20;
+    color: #443d70;
 }
 
 .luni-inspector {
-    background-color: #fafafa;
-    border: 1px solid #ececf0;
-    border-radius: 12px;
-    padding: 16px;
+    background-color: #fcfcfe;
+    border: 1px solid #ebe8f4;
+    border-radius: 16px;
+    box-shadow: 0 4px 18px rgba(30, 27, 46, 0.05);
+    padding: 18px;
 }
 
 .luni-field-label {
     font-size: 13px;
     font-weight: 600;
-    color: #242428;
+    color: #2d2942;
 }
 
 .luni-sub-label {
     font-size: 12px;
     font-weight: 500;
-    color: #666670;
+    color: #746f88;
 }
 
 .luni-field-value {
-    font-size: 12px;
+    background-color: #f3f1fb;
+    border: 1px solid #e6e2f6;
+    border-radius: 999px;
+    padding: 2px 9px;
+    font-size: 11px;
     font-weight: 600;
-    color: #55555f;
+    color: #4f4880;
 }
 
 .luni-helper-note {
     font-size: 12px;
-    color: #666670;
-    background-color: #f1f1f4;
-    border-radius: 8px;
-    padding: 8px 10px;
+    color: #7a5c1d;
+    background-color: #fff9eb;
+    border: 1px solid #f5e5bd;
+    border-radius: 10px;
+    padding: 9px 11px;
 }
 
 .luni-divider {
-    background-color: #e8e8ee;
+    background-color: #ece9f5;
     min-height: 1px;
     margin: 4px 0;
 }
 
+/* Soft pastel form controls */
+.luni-inspector scale trough {
+    background-color: #eae6f5;
+    border: none;
+    border-radius: 999px;
+    min-height: 6px;
+}
+
+.luni-inspector scale highlight {
+    background-color: #8d86e8;
+    border: none;
+    border-radius: 999px;
+}
+
+.luni-inspector scale slider {
+    background-color: #ffffff;
+    background-image: none;
+    border: 2px solid #7d75df;
+    border-radius: 999px;
+    min-width: 16px;
+    min-height: 16px;
+    box-shadow: 0 2px 6px rgba(86, 77, 176, 0.22);
+}
+
+.luni-inspector scale slider:hover {
+    border-color: #655cd4;
+    box-shadow: 0 2px 8px rgba(86, 77, 176, 0.32);
+}
+
+.luni-inspector switch {
+    background-color: #e5e1f2;
+    border: 1px solid #d8d3ea;
+    border-radius: 999px;
+    min-width: 42px;
+    min-height: 24px;
+    box-shadow: none;
+}
+
+.luni-inspector switch:checked {
+    background-color: #8d86e8;
+    border-color: #7b73df;
+}
+
+.luni-inspector switch slider {
+    background-color: #ffffff;
+    background-image: none;
+    border: none;
+    border-radius: 999px;
+    min-width: 18px;
+    min-height: 18px;
+    margin: 2px;
+    box-shadow: 0 1px 4px rgba(30, 27, 46, 0.16);
+}
+
+.luni-inspector spinbutton {
+    background-color: #ffffff;
+    border: 1px solid #e4e0f0;
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(30, 27, 46, 0.04);
+    color: #252236;
+}
+
+.luni-inspector spinbutton:focus-within {
+    border-color: #a9a1f0;
+    box-shadow: 0 0 0 3px rgba(141, 134, 232, 0.18);
+}
+
+.luni-inspector dropdown > button {
+    background-color: #ffffff;
+    background-image: none;
+    border: 1px solid #e4e0f0;
+    border-radius: 10px;
+    box-shadow: 0 1px 4px rgba(30, 27, 46, 0.04);
+    color: #252236;
+    padding: 7px 12px;
+}
+
+.luni-inspector dropdown > button:hover {
+    background-color: #f8f6fd;
+    border-color: #d4ceec;
+}
+
 /* Buttons */
 button.luni-primary-btn {
-    background-color: #141414;
+    background-color: #6f68d8;
     background-image: none;
     color: #ffffff;
-    border: 1px solid #141414;
-    border-radius: 8px;
-    box-shadow: none;
-    padding: 9px 16px;
+    border: 1px solid #635bcc;
+    border-radius: 11px;
+    box-shadow: 0 3px 10px rgba(111, 104, 216, 0.24);
+    padding: 10px 18px;
     font-size: 13px;
     font-weight: 600;
     outline: none;
-    transition: background-color 120ms ease;
+    transition: background-color 140ms ease, box-shadow 140ms ease;
 }
 
 button.luni-primary-btn:hover {
-    background-color: #2a2a2e;
-    border-color: #2a2a2e;
+    background-color: #6159cc;
+    border-color: #554dc0;
+    box-shadow: 0 4px 14px rgba(111, 104, 216, 0.30);
 }
 
 button.luni-primary-btn:active {
-    background-color: #000000;
+    background-color: #534bbf;
+    box-shadow: 0 1px 4px rgba(111, 104, 216, 0.22);
 }
 
 button.luni-secondary-btn {
     background-color: #ffffff;
     background-image: none;
-    color: #1c1c20;
-    border: 1px solid #dcdce2;
-    border-radius: 8px;
-    box-shadow: none;
-    padding: 8px 14px;
+    color: #312d47;
+    border: 1px solid #e3dfef;
+    border-radius: 11px;
+    box-shadow: 0 1px 4px rgba(30, 27, 46, 0.05);
+    padding: 8px 15px;
     font-size: 13px;
     font-weight: 500;
     outline: none;
-    transition: background-color 120ms ease;
+    transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
 }
 
 button.luni-secondary-btn:hover {
-    background-color: #f3f3f6;
+    background-color: #f7f5fc;
+    border-color: #d4ceeb;
+    box-shadow: 0 2px 6px rgba(88, 78, 168, 0.08);
 }
 
 button.luni-secondary-btn:active {
-    background-color: #e9e9ee;
+    background-color: #efecf9;
 }
 
 button.luni-chip-btn {
     background-color: #ffffff;
     background-image: none;
-    color: #34343a;
-    border: 1px solid #e0e0e6;
-    border-radius: 7px;
-    box-shadow: none;
-    padding: 6px 8px;
+    color: #46415c;
+    border: 1px solid #e5e1f1;
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(30, 27, 46, 0.04);
+    padding: 6px 10px;
     font-size: 12px;
     font-weight: 500;
     outline: none;
-    transition: background-color 120ms ease;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
 button.luni-chip-btn:hover {
-    background-color: #f0f0f4;
-    color: #141414;
+    background-color: #f5f3fc;
+    border-color: #d5cfec;
+    color: #252236;
 }
 
 button.luni-chip-btn:checked {
-    background-color: #141414;
-    border-color: #141414;
-    color: #ffffff;
+    background-color: #ece8ff;
+    border-color: #c8bfff;
+    box-shadow: 0 2px 6px rgba(111, 104, 216, 0.14);
+    color: #3a3180;
     font-weight: 600;
 }
 """
@@ -459,6 +624,7 @@ class LuniWindow(Gtk.ApplicationWindow):
         for option in SIDEBAR_OPTIONS:
             button = Gtk.ToggleButton()
             button.add_css_class("luni-nav-button")
+            button.add_css_class(f"luni-nav-{option.lower()}")
             button.set_cursor_from_name("pointer")
 
             label = Gtk.Label(label=option)
@@ -476,6 +642,11 @@ class LuniWindow(Gtk.ApplicationWindow):
             nav_box.append(button)
 
         sidebar.append(nav_box)
+
+        version_label = Gtk.Label(label=f"Software version {APP_VERSION}")
+        version_label.set_xalign(0.0)
+        version_label.add_css_class("luni-sidebar-version")
+        sidebar.append(version_label)
         return sidebar
 
     def _build_main_pane(self) -> Gtk.Box:

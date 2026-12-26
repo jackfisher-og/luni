@@ -149,10 +149,14 @@ class ToolViewBase(Gtk.Box):
         card.set_halign(Gtk.Align.CENTER)
         card.set_valign(Gtk.Align.CENTER)
 
+        icon_badge = Gtk.Box()
+        icon_badge.add_css_class("luni-dropzone-badge")
+        icon_badge.set_halign(Gtk.Align.CENTER)
         icon = Gtk.Image.new_from_icon_name("image-x-generic-symbolic")
-        icon.set_pixel_size(40)
+        icon.set_pixel_size(34)
         icon.add_css_class("luni-dropzone-icon")
-        card.append(icon)
+        icon_badge.append(icon)
+        card.append(icon_badge)
 
         heading = Gtk.Label(label="Drop an image file here")
         heading.add_css_class("luni-dropzone-title")
